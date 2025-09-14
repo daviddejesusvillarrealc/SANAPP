@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de SAN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4e73df;
+            --secondary: #858796;
+            --success: #1cc88a;
+            --info: #36b9cc;
+            --warning: #f6c23e;
+            --danger: #e74a3b;
+            --light: #f8f9fc;
+            --dark: #5a5c69;
+        }
+        
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--primary) 10%, #224abe 100%);
+            color: white;
+            position: fixed;
+            z-index: 100;
+        }
+        
+        .sidebar .nav-item {
+            margin-bottom: 0.25rem;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #fff;
+        }
+        
+        .sidebar .nav-link.active {
+            font-weight: 700;
+            color: #fff;
+            border-left: 4px solid #fff;
+        }
+        
+        .sidebar-heading {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 0 1rem;
+        }
+        
+        #content-wrapper {
+            min-width: 0;
+            width: 100%;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+        }
+        
+        .bg-gradient-primary {
+            background: linear-gradient(180deg, var(--primary) 10%, #224abe 100%);
+        }
+        
+        .chart-area {
+            position: relative;
+            height: 10rem;
+            width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 14rem !important;
+            }
+            
+            #content-wrapper {
+                margin-left: 14rem;
+            }
+        }
+        
+        @media (max-width: 767.98px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+            }
+            
+            #content-wrapper {
+                margin-left: 0;
+            }
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fc;
+        }
+        
+        .login-card {
+            width: 400px;
+            border: none;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        .dashboard-card {
+            border-left: 4px solid;
+        }
+        
+        .dashboard-card.primary {
+            border-left-color: var(--primary);
+        }
+        
+        .dashboard-card.success {
+            border-left-color: var(--success);
+        }
+        
+        .dashboard-card.info {
+            border-left-color: var(--info);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="card login-card">
+            <div class="card-header bg-gradient-primary text-white text-center py-4">
+                <h4><i class="fas fa-piggy-bank me-2"></i>Sistema de Gestión SAN</h4>
+            </div>
+            <div class="card-body p-5">
+                <form id="login-form">
+                    <div class="form-group mb-3">
+                        <label for="username" class="form-label">Usuario</label>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" style="display: none;">
+        <div class="sidebar" id="sidebar">
+            <div class="px-3 py-4">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <i class="fas fa-piggy-bank fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-0">Sistema SAN</h5>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-3">
+            <div class="nav">
+                <div class="nav-item">
+                    <a class="nav-link active" href="#dashboard" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Dashboard
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link" href="#sans" data-section="sans">
+                        <i class="fas fa-list-alt me-2"></i>
+                        Gestión de SAN
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link" href="#users" data-section="users">
+                        <i class="fas fa-users me-2"></i>
+                        Gestión de Usuarios
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link" href="#participants" data-section="participants">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Asignación de Participantes
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link" href="#payments" data-section="payments">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        Registro de Pagos
+                    </a>
+                </div>
+                <div class="nav-item mt-3">
+                    <a class="nav-link" href="#" id="logout-btn">
+                        <i class="fas fa-sign-out-alt me-2"></i>
+                        Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-wrapper" class="p-4">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="card dashboard-card primary h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                            Dinero Recibido</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-received">$0.00</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="card dashboard-card success h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                            Dinero Entregado</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-delivered">$0.00</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="card dashboard-card info h-100">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                            Balance Económico</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="economic-balance">$0.00</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">Resumen de SANs Activos</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="sans-table" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Monto Total</th>
+                                                <th>Duración (semanas)</th>
+                                                <th>Participantes</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Los datos se cargarán dinámicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gestión de SANs Section -->
+            <section id="sans-section" class="content-section" style="display: none;">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Gestión de SAN</h1>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createSANModal">
+                        <i class="fas fa-plus me-1"></i> Crear Nuevo SAN
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="sans-management-table" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Monto Total</th>
+                                        <th>Duración</th>
+                                        <th>Participantes</th>
+                                        <th>Monto Semanal</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Los datos se cargarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gestión de Usuarios Section -->
+            <section id="users-section" class="content-section" style="display: none;">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Gestión de Usuarios</h1>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                        <i class="fas fa-plus me-1"></i> Crear Nuevo Usuario
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="users-table" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cédula</th>
+                                        <th>Nombre</th>
+                                        <th>Dirección</th>
+                                        <th>Teléfono</th>
+                                        <th>Email</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Los datos se cargarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Asignación de Participantes Section -->
+            <section id="participants-section" class="content-section" style="display: none;">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Asignación de Participantes</h1>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">Seleccionar SAN</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="san-select">Seleccione un SAN:</label>
+                                    <select class="form-control" id="san-select">
+                                        <option value="">-- Seleccionar SAN --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">Información del SAN</h6>
+                            </div>
+                            <div class="card-body" id="san-info">
+                                <p class="text-center">Seleccione un SAN para ver su información</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Participantes del SAN</h6>
+                        <button class="btn btn-primary btn-sm" id="add-participant-btn" disabled>
+                            <i class="fas fa-plus me-1"></i> Agregar Participante
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="participants-table" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Semanas Pagadas</th>
+                                        <th>Monto Semanal</th>
+                                        <th>Turno</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Los datos se cargarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Registro de Pagos Section -->
+            <section id="payments-section" class="content-section" style="display: none;">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Registro de Pagos</h1>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">Seleccionar Participante</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="participant-select">Seleccione un participante:</label>
+                                    <select class="form-control" id="participant-select">
+                                        <option value="">-- Seleccionar Participante --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">Información del Pago</h6>
+                            </div>
+                            <div class="card-body" id="payment-info">
+                                <p class="text-center">Seleccione un participante para ver su información</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="m-0 font-weight-bold text-primary">Registrar Pago</h6>
+                    </div>
+                    <div class="card-body">
+                        <form id="payment-form">
+                            <input type="hidden" id="payment-participant-id">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="payment-week">Semana a pagar:</label>
+                                        <input type="number" class="form-control" id="payment-week" min="1" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="payment-amount">Monto:</label>
+                                        <input type="number" step="0.01" class="form-control" id="payment-amount" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="payment-date">Fecha:</label>
+                                        <input type="date" class="form-control" id="payment-date" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-3" id="register-payment-btn" disabled>
+                                <i class="fas fa-check me-1"></i> Registrar Pago
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="m-0 font-weight-bold text-primary">Historial de Pagos</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="payments-history-table" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Participante</th>
+                                        <th>Semana</th>
+                                        <th>Monto</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Los datos se cargarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create SAN Modal -->
+    <div class="modal fade" id="createSANModal" tabindex="-1" aria-labelledby="createSANModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createSANModalLabel">Crear Nuevo SAN</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="create-san-form">
+                        <div class="form-group mb-3">
+                            <label for="san-name" class="form-label">Nombre del SAN</label>
+                            <input type="text" class="form-control" id="san-name" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="san-amount" class="form-label">Monto Total ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="san-amount" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="san-duration" class="form-label">Duración (semanas)</label>
+                            <input type="number" class="form-control" id="san-duration" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="san-participants" class="form-label">Cantidad de Participantes</label>
+                            <input type="number" class="form-control" id="san-participants" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="san-weekly-amount" class="form-label">Monto de Pago Semanal ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="san-weekly-amount" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="create-san-btn">Crear SAN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createUserModalLabel">Crear Nuevo Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="create-user-form">
+                        <div class="form-group mb-3">
+                            <label for="user-cedula" class="form-label">Cédula de Identidad</label>
+                            <input type="text" class="form-control" id="user-cedula" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="user-name" class="form-label">Nombre y Apellido</label>
+                            <input type="text" class="form-control" id="user-name" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="user-address" class="form-label">Dirección de Domicilio</label>
+                            <input type="text" class="form-control" id="user-address" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="user-phone" class="form-label">Número de Teléfono</label>
+                            <input type="tel" class="form-control" id="user-phone" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="user-email" class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control" id="user-email" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="create-user-btn">Crear Usuario</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Participant Modal -->
+    <div class="modal fade" id="addParticipantModal" tabindex="-1" aria-labelledby="addParticipantModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addParticipantModalLabel">Agregar Participante al SAN</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label for="participant-user-select" class="form-label">Seleccionar Usuario:</label>
+                        <select class="form-control" id="participant-user-select">
+                            <option value="">-- Seleccionar Usuario --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="add-participant-confirm-btn">Agregar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="receiptModalLabel">Recibo de Pago</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="receipt" id="receipt-content">
+                        <div class="text-center mb-4">
+                            <h4>Recibo de Pago - Sistema SAN</h4>
+                            <p class="mb-0">Fecha: <span id="receipt-date"></span></p>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Nombre del SAN:</strong> <span id="receipt-san-name"></span></p>
+                                <p><strong>Participante:</strong> <span id="receipt-participant-name"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Semana pagada:</strong> <span id="receipt-week"></span></p>
+                                <p><strong>Monto pagado:</strong> $<span id="receipt-amount"></span></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center mt-4">
+                            <p>¡Gracias por su pago!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-success" id="share-whatsapp-btn">
+                        <i class="fab fa-whatsapp me-1"></i> Compartir por WhatsApp
+                    </button>
+                    <button type="button" class="btn btn-primary" id="print-receipt-btn">
+                        <i class="fas fa-print me-1"></i> Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Configuración
+        const APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1JxGe3OW0y3wfvzPrDHw2SqN_aE4Eue0DXk-dDMRg8u63S0LuwrPi9YV_v-OUoTXD/exec';
+        
+        // Estado de la aplicación
+        let currentUser = null;
+        let sans = [];
+        let users = [];
+        let participants = [];
+        let payments = [];
+        let selectedSan = null;
+        let selectedParticipant = null;
+
+        // Elementos del DOM
+        const loginScreen = document.getElementById('login-screen');
+        const mainApp = document.getElementById('main-app');
+        const loginForm = document.getElementById('login-form');
+        const logoutBtn = document.getElementById('logout-btn');
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar si el usuario ya está autenticado
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn === 'true') {
+                showMainApp();
+            }
+
+            // Configurar event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Login
+            loginForm.addEventListener('submit', handleLogin);
+            
+            // Logout
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            // Navegación
+            document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showSection(this.getAttribute('data-section'));
+                    
+                    // Actualizar clase activa
+                    document.querySelectorAll('.nav-link').forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Crear SAN
+            document.getElementById('create-san-btn').addEventListener('click', createSAN);
+            
+            // Crear Usuario
+            document.getElementById('create-user-btn').addEventListener('click', createUser);
+            
+            // Selección de SAN para participantes
+            document.getElementById('san-select').addEventListener('change', handleSanSelectChange);
+            
+            // Botón para agregar participante
+            document.getElementById('add-participant-btn').addEventListener('click', showAddParticipantModal);
+            
+            // Confirmar agregar participante
+            document.getElementById('add-participant-confirm-btn').addEventListener('click', addParticipantToSAN);
+            
+            // Selección de participante para pagos
+            document.getElementById('participant-select').addEventListener('change', handleParticipantSelectChange);
+            
+            // Formulario de pago
+            document.getElementById('payment-form').addEventListener('submit', registerPayment);
+            
+            // Botones del recibo
+            document.getElementById('share-whatsapp-btn').addEventListener('click', shareReceiptViaWhatsApp);
+            document.getElementById('print-receipt-btn').addEventListener('click', printReceipt);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Validación simple (en una aplicación real, esto se haría en el servidor)
+            if (username === 'admin' && password === 'admin123') {
+                localStorage.setItem('isLoggedIn', 'true');
+                showMainApp();
+                loadDashboardData();
+            } else {
+                alert('Usuario o contraseña incorrectos. Use admin/admin123 para demo.');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('isLoggedIn');
+            hideMainApp();
+        }
+
+        function showMainApp() {
+            loginScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+        }
+
+        function hideMainApp() {
+            loginScreen.style.display = 'flex';
+            mainApp.style.display = 'none';
+        }
+
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(`${sectionId}-section`).style.display = 'block';
+            
+            // Cargar datos específicos de la sección
+            switch(sectionId) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'sans':
+                    loadSANs();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'participants':
+                    loadSANsForSelection();
+                    loadUsersForSelection();
+                    break;
+                case 'payments':
+                    loadParticipantsForPayment();
+                    break;
+            }
+        }
+
+        // Funciones para cargar datos desde Google Apps Script
+        async function fetchData(action, params = {}) {
+            try {
+                let url = `${APP_SCRIPT_URL}?action=${action}`;
+                
+                // Agregar parámetros a la URL para solicitudes GET
+                if (Object.keys(params).length > 0) {
+                    const queryParams = new URLSearchParams(params);
+                    url += `&${queryParams.toString()}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    return data.data;
+                } else {
+                    console.error('Error fetching data:', data.message);
+                    return null;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                return null;
+            }
+        }
+
+        async function postData(action, data) {
+            try {
+                const response = await fetch(APP_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: action,
+                        ...data
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    return result.data;
+                } else {
+                    console.error('Error posting data:', result.message);
+                    return null;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                return null;
+            }
+        }
+
+        // Funciones específicas para cargar datos
+        async function loadDashboardData() {
+            const data = await fetchData('getDashboardData');
+            
+            if (data) {
+                document.getElementById('total-received').textContent = `$${data.dineroRecibido}`;
+                document.getElementById('total-delivered').textContent = `$${data.dineroEntregado}`;
+                document.getElementById('economic-balance').textContent = `$${data.balanceEconomico}`;
+            }
+            
+            // Cargar lista de SANs
+            sans = await fetchData('getSANs');
+            if (sans) {
+                const tableBody = document.querySelector('#sans-table tbody');
+                tableBody.innerHTML = '';
+                
+                sans.forEach(san => {
+                    if (san.status === 'Activo') {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${san.name}</td>
+                            <td>$${san.amount}</td>
+                            <td>${san.duration} semanas</td>
+                            <td>${san.participants}</td>
+                            <td><span class="badge bg-success">${san.status}</span></td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+                });
+            }
+        }
+
+        async function loadSANs() {
+            sans = await fetchData('getSANs');
+            
+            if (sans) {
+                const tableBody = document.querySelector('#sans-management-table tbody');
+                tableBody.innerHTML = '';
+                
+                sans.forEach(san => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${san.id}</td>
+                        <td>${san.name}</td>
+                        <td>$${san.amount}</td>
+                        <td>${san.duration} semanas</td>
+                        <td>${san.participants}</td>
+                        <td>$${san.weeklyAmount}</td>
+                        <td><span class="badge ${san.status === 'Activo' ? 'bg-success' : 'bg-secondary'}">${san.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Editar</button>
+                            <button class="btn btn-sm btn-danger">Eliminar</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        async function loadUsers() {
+            users = await fetchData('getUsers');
+            
+            if (users) {
+                const tableBody = document.querySelector('#users-table tbody');
+                tableBody.innerHTML = '';
+                
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.cedula}</td>
+                        <td>${user.name}</td>
+                        <td>${user.address}</td>
+                        <td>${user.phone}</td>
+                        <td>${user.email}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Editar</button>
+                            <button class="btn btn-sm btn-danger">Eliminar</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        async function loadSANsForSelection() {
+            sans = await fetchData('getSANs');
+            
+            if (sans) {
+                const select = document.getElementById('san-select');
+                select.innerHTML = '<option value="">-- Seleccionar SAN --</option>';
+                
+                sans.forEach(san => {
+                    if (san.status === 'Activo') {
+                        const option = document.createElement('option');
+                        option.value = san.id;
+                        option.textContent = `${san.name} - $${san.amount}`;
+                        select.appendChild(option);
+                    }
+                });
+            }
+        }
+
+        async function loadUsersForSelection() {
+            users = await fetchData('getUsers');
+            
+            if (users) {
+                const select = document.getElementById('participant-user-select');
+                select.innerHTML = '<option value="">-- Seleccionar Usuario --</option>';
+                
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.name} (${user.cedula})`;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        async function handleSanSelectChange() {
+            const sanId = this.value;
+            const addParticipantBtn = document.getElementById('add-participant-btn');
+            
+            if (sanId) {
+                addParticipantBtn.disabled = false;
+                
+                // Cargar información del SAN seleccionado
+                selectedSan = sans.find(san => san.id == sanId);
+                
+                if (selectedSan) {
+                    const sanInfoDiv = document.getElementById('san-info');
+                    sanInfoDiv.innerHTML = `
+                        <h6>${selectedSan.name}</h6>
+                        <p><strong>Monto Total:</strong> $${selectedSan.amount}</p>
+                        <p><strong>Duración:</strong> ${selectedSan.duration} semanas</p>
+                        <p><strong>Participantes:</strong> ${selectedSan.participants}</p>
+                        <p><strong>Monto Semanal:</strong> $${selectedSan.weeklyAmount}</p>
+                    `;
+                }
+                
+                // Cargar participantes de este SAN
+                participants = await fetchData('getParticipantsForSAN', { sanId: sanId });
+                
+                if (participants) {
+                    const tableBody = document.querySelector('#participants-table tbody');
+                    tableBody.innerHTML = '';
+                    
+                    participants.forEach(participant => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${participant.id}</td>
+                            <td>${participant.name}</td>
+                            <td>${participant.paidWeeks} / ${participant.totalWeeks}</td>
+                            <td>$${participant.weeklyAmount}</td>
+                            <td>${participant.turn}</td>
+                            <td>
+                                <button class="btn btn-sm btn-danger">Eliminar</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            } else {
+                addParticipantBtn.disabled = true;
+                document.getElementById('san-info').innerHTML = '<p class="text-center">Seleccione un SAN para ver su información</p>';
+            }
+        }
+
+        async function loadParticipantsForPayment() {
+            // Primero cargar todos los SANs activos
+            sans = await fetchData('getSANs');
+            const activeSans = sans.filter(san => san.status === 'Activo');
+            
+            // Luego cargar participantes de todos los SANs activos
+            let allParticipants = [];
+            for (const san of activeSans) {
+                const sanParticipants = await fetchData('getParticipantsForSAN', { sanId: san.id });
+                if (sanParticipants) {
+                    allParticipants = allParticipants.concat(sanParticipants);
+                }
+            }
+            
+            // Actualizar el selector de participantes
+            const select = document.getElementById('participant-select');
+            select.innerHTML = '<option value="">-- Seleccionar Participante --</option>';
+            
+            allParticipants.forEach(participant => {
+                const san = sans.find(s => s.id == participant.sanId);
+                const option = document.createElement('option');
+                option.value = participant.id;
+                option.textContent = `${participant.name} - ${san ? san.name : 'SAN'} - Semanas: ${participant.paidWeeks}/${participant.totalWeeks}`;
+                option.setAttribute('data-san-id', participant.sanId);
+                select.appendChild(option);
+            });
+        }
+
+        async function handleParticipantSelectChange() {
+            const participantId = this.value;
+            const registerPaymentBtn = document.getElementById('register-payment-btn');
+            
+            if (participantId) {
+                registerPaymentBtn.disabled = false;
+                
+                // Encontrar el participante seleccionado
+                const option = this.options[this.selectedIndex];
+                const sanId = option.getAttribute('data-san-id');
+                
+                // Cargar información del participante
+                participants = await fetchData('getParticipantsForSAN', { sanId: sanId });
+                selectedParticipant = participants.find(p => p.id == participantId);
+                
+                if (selectedParticipant) {
+                    const paymentInfoDiv = document.getElementById('payment-info');
+                    paymentInfoDiv.innerHTML = `
+                        <h6>${selectedParticipant.name}</h6>
+                        <p><strong>Semanas Pagadas:</strong> ${selectedParticipant.paidWeeks} / ${selectedParticipant.totalWeeks}</p>
+                        <p><strong>Monto Semanal:</strong> $${selectedParticipant.weeklyAmount}</p>
+                        <p><strong>Próxima semana a pagar:</strong> ${parseInt(selectedParticipant.paidWeeks) + 1}</p>
+                    `;
+                    
+                    // Establecer valores predeterminados en el formulario
+                    document.getElementById('payment-participant-id').value = selectedParticipant.id;
+                    document.getElementById('payment-week').value = parseInt(selectedParticipant.paidWeeks) + 1;
+                    document.getElementById('payment-amount').value = selectedParticipant.weeklyAmount;
+                    document.getElementById('payment-date').valueAsDate = new Date();
+                }
+            } else {
+                registerPaymentBtn.disabled = true;
+                document.getElementById('payment-info').innerHTML = '<p class="text-center">Seleccione un participante para ver su información</p>';
+            }
+        }
+
+        // Funciones para crear nuevos elementos
+        async function createSAN() {
+            const name = document.getElementById('san-name').value;
+            const amount = document.getElementById('san-amount').value;
+            const duration = document.getElementById('san-duration').value;
+            const participantsCount = document.getElementById('san-participants').value;
+            const weeklyAmount = document.getElementById('san-weekly-amount').value;
+            
+            const result = await postData('createSAN', {
+                name: name,
+                amount: amount,
+                duration: duration,
+                participants: participantsCount,
+                weeklyAmount: weeklyAmount
+            });
+            
+            if (result) {
+                alert('SAN creado exitosamente');
+                // Cerrar el modal
+                bootstrap.Modal.getInstance(document.getElementById('createSANModal')).hide();
+                // Recargar la lista de SANs
+                loadSANs();
+            } else {
+                alert('Error al crear el SAN');
+            }
+        }
+
+        async function createUser() {
+            const cedula = document.getElementById('user-cedula').value;
+            const name = document.getElementById('user-name').value;
+            const address = document.getElementById('user-address').value;
+            const phone = document.getElementById('user-phone').value;
+            const email = document.getElementById('user-email').value;
+            
+            const result = await postData('createUser', {
+                cedula: cedula,
+                name: name,
+                address: address,
+                phone: phone,
+                email: email
+            });
+            
+            if (result) {
+                alert('Usuario creado exitosamente');
+                // Cerrar el modal
+                bootstrap.Modal.getInstance(document.getElementById('createUserModal')).hide();
+                // Recargar la lista de usuarios
+                loadUsers();
+            } else {
+                alert('Error al crear el usuario');
+            }
+        }
+
+        function showAddParticipantModal() {
+            // Mostrar el modal para agregar participante
+            const modal = new bootstrap.Modal(document.getElementById('addParticipantModal'));
+            modal.show();
+        }
+
+        async function addParticipantToSAN() {
+            const userId = document.getElementById('participant-user-select').value;
+            
+            if (!userId) {
+                alert('Por favor seleccione un usuario');
+                return;
+            }
+            
+            if (!selectedSan) {
+                alert('No hay ningún SAN seleccionado');
+                return;
+            }
+            
+            const result = await postData('assignUserToSAN', {
+                sanId: selectedSan.id,
+                userId: userId
+            });
+            
+            if (result) {
+                alert('Participante agregado exitosamente');
+                // Cerrar el modal
+                bootstrap.Modal.getInstance(document.getElementById('addParticipantModal')).hide();
+                // Recargar la lista de participantes
+                participants = await fetchData('getParticipantsForSAN', { sanId: selectedSan.id });
+                
+                if (participants) {
+                    const tableBody = document.querySelector('#participants-table tbody');
+                    tableBody.innerHTML = '';
+                    
+                    participants.forEach(participant => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${participant.id}</td>
+                            <td>${participant.name}</td>
+                            <td>${participant.paidWeeks} / ${participant.totalWeeks}</td>
+                            <td>$${participant.weeklyAmount}</td>
+                            <td>${participant.turn}</td>
+                            <td>
+                                <button class="btn btn-sm btn-danger">Eliminar</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            } else {
+                alert('Error al agregar el participante');
+            }
+        }
+
+        async function registerPayment(e) {
+            e.preventDefault();
+            
+            const participantId = document.getElementById('payment-participant-id').value;
+            const week = document.getElementById('payment-week').value;
+            const amount = document.getElementById('payment-amount').value;
+            const date = document.getElementById('payment-date').value;
+            
+            const result = await postData('registerPayment', {
+                participantSanId: participantId,
+                week: week,
+                amount: amount,
+                date: date
+            });
+            
+            if (result) {
+                alert('Pago registrado exitosamente');
+                
+                // Mostrar recibo
+                showReceipt(selectedParticipant, week, amount, date);
+                
+                // Limpiar formulario
+                document.getElementById('payment-form').reset();
+                
+                // Recargar información del participante
+                handleParticipantSelectChange.call(document.getElementById('participant-select'));
+            } else {
+                alert('Error al registrar el pago');
+            }
+        }
+
+        function showReceipt(participant, week, amount, date) {
+            // Encontrar el SAN del participante
+            const san = sans.find(s => s.id == participant.sanId);
+            
+            // Llenar la información del recibo
+            document.getElementById('receipt-date').textContent = date;
+            document.getElementById('receipt-san-name').textContent = san ? san.name : '';
+            document.getElementById('receipt-participant-name').textContent = participant.name;
+            document.getElementById('receipt-week').textContent = week;
+            document.getElementById('receipt-amount').textContent = amount;
+            
+            // Mostrar el modal del recibo
+            const modal = new bootstrap.Modal(document.getElementById('receiptModal'));
+            modal.show();
+        }
+
+        function shareReceiptViaWhatsApp() {
+            const sanName = document.getElementById('receipt-san-name').textContent;
+            const participantName = document.getElementById('receipt-participant-name').textContent;
+            const week = document.getElementById('receipt-week').textContent;
+            const amount = document.getElementById('receipt-amount').textContent;
+            const date = document.getElementById('receipt-date').textContent;
+            
+            const text = `Recibo de Pago - Sistema SAN\n\nSAN: ${sanName}\nParticipante: ${participantName}\nSemana: ${week}\nMonto: $${amount}\nFecha: ${date}`;
+            const encodedText = encodeURIComponent(text);
+            window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+        }
+
+        function printReceipt() {
+            const receiptContent = document.getElementById('receipt-content').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = receiptContent;
+            window.print();
+            document.body.innerHTML = originalContent;
+            
+            // Recargar la página para restaurar el estado
+            location.reload();
+        }
+    </script>
+</body>
+</html>
